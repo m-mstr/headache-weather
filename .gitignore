@@ -1,0 +1,15 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Secrets and local config (never commit)
+.env
+*service-account*.json
+
+# Private and generated data
+data/private/
+*.duckdb
+*.duckdb.wal
