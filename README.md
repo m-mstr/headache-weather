@@ -13,14 +13,14 @@ Python · DuckDB · BigQuery · dbt · GitHub Actions · Looker Studio
 | Phase | Status | Issue |
 |---|---|---|
 | 1. Foundations: repo, uv project, conventions | ✅ Done | - |
-| 2. Extract & load: hourly weather from Open-Meteo into DuckDB | ✅ Done | [#1](https://github.com/m-mstr/headache-weather/issues/1) |
-| 2. Extract & load: synthetic headache log into DuckDB | ✅ Done | [#3](https://github.com/m-mstr/headache-weather/issues/3) |
-| 3. Transform: dbt staging, intermediate, and mart models | Planned | [#4](https://github.com/m-mstr/headache-weather/issues/4) |
-| 4. CI: tests, linting, and dbt builds on every PR | Planned | [#5](https://github.com/m-mstr/headache-weather/issues/5) |
-| 5. Analysis: do weather conditions predict headaches? | Planned | [#6](https://github.com/m-mstr/headache-weather/issues/6) |
-| 6. Dashboard: Looker Studio on BigQuery | Planned | [#7](https://github.com/m-mstr/headache-weather/issues/7) |
-| 7. Orchestration: Airflow | Planned | [#8](https://github.com/m-mstr/headache-weather/issues/8) |
-| 8. App: Streamlit logging and forecast alerts | Planned | [#9](https://github.com/m-mstr/headache-weather/issues/9) |
+| 2. Extract & load: hourly weather from Open-Meteo into DuckDB | ✅ Done | - |
+| 2. Extract & load: synthetic headache log into DuckDB | ✅ Done | - |
+| 3. Transform: dbt staging, intermediate, and mart models | Planned | [#1](https://github.com/m-mstr/headache-weather/issues/1) |
+| 4. CI: tests, linting, and dbt builds on every PR | Planned | [#2](https://github.com/m-mstr/headache-weather/issues/2) |
+| 5. Analysis: do weather conditions predict headaches? | Planned | [#3](https://github.com/m-mstr/headache-weather/issues/3) |
+| 6. Dashboard: Looker Studio on BigQuery | Planned | [#4](https://github.com/m-mstr/headache-weather/issues/4) |
+| 7. Orchestration: Airflow | Planned | [#5](https://github.com/m-mstr/headache-weather/issues/5) |
+| 8. App: Streamlit logging and forecast alerts | Planned | [#6](https://github.com/m-mstr/headache-weather/issues/6) |
 
 The public repo contains only **sample data**: weather for a stand-in city
 (Baltimore, MD) and a synthetic headache log. Real health data stays local and
