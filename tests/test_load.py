@@ -4,8 +4,15 @@ from datetime import date
 
 import duckdb
 import pandas as pd
+import pytest
 
-from ingestion.load import create_raw_weather_table, last_observed, load_from, load_into_db
+from ingestion.load import (
+    create_raw_weather_table,
+    last_observed,
+    load_from,
+    load_headaches,
+    load_into_db,
+)
 
 TODAY = date(2026, 12, 8)
 
@@ -105,3 +112,47 @@ def test_load_from_ignores_other_locations():
     load_into_db(con, make_long_df())
 
     assert load_from(con, "denver", TODAY) == date(2024, 12, 8)
+
+
+def make_headaches_df(severities: list) -> pd.DataFrame:
+    """build a converted headache DataFrame like to_utc() returns, one row per severity"""
+    return pd.DataFrame({
+        "started_at": pd.date_range("2025-01-04T11:16:00Z", periods=len(severities), freq="D"),
+        "severity": severities,
+        "location_id": ["baltimore"] * len(severities),
+        "notes": [""] * len(severities),
+    })
+
+
+def test_load_headaches_creates_table_with_contract_types():
+    con = duckdb.connect(":memory:")
+
+    load_headaches(con, make_headaches_df([6, 7]))
+
+    columns = con.sql("describe raw.headaches").fetchall()
+    assert [(row[0], row[1]) for row in columns] == [
+        ("started_at", "TIMESTAMP WITH TIME ZONE"),
+        ("severity", "INTEGER"),
+        ("location_id", "VARCHAR"),
+        ("notes", "VARCHAR"),
+        ("_loaded_at", "TIMESTAMP WITH TIME ZONE"),
+    ]
+
+
+def test_load_headaches_replaces_previous_rows():
+    con = duckdb.connect(":memory:")
+    load_headaches(con, make_headaches_df([6, 7, 8]))
+
+    load_headaches(con, make_headaches_df([4]))
+
+    assert con.sql("select severity from raw.headaches").fetchall() == [(4,)]
+
+
+def test_load_headaches_keeps_previous_rows_when_load_fails():
+    con = duckdb.connect(":memory:")
+    load_headaches(con, make_headaches_df([6, 7]))
+
+    with pytest.raises(duckdb.ConversionException):
+        load_headaches(con, make_headaches_df(["not a number"]))
+
+    assert con.sql("select count(*) from raw.headaches").fetchall() == [(2,)]

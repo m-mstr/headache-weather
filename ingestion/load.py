@@ -10,6 +10,7 @@ BACKFILL_DAYS = 730
 
 def create_raw_weather_table(con: duckdb.DuckDBPyConnection) -> None:
     """create schema and table if not exists"""
+
     con.sql("create schema if not exists raw")
     con.sql("""
         create table if not exists raw.weather_hourly (
@@ -24,12 +25,14 @@ def create_raw_weather_table(con: duckdb.DuckDBPyConnection) -> None:
 
 def load_into_db(con: duckdb.DuckDBPyConnection, df: pd.DataFrame) -> None:
     """insert loaded at timestamp and load into db"""
+
     insert_stamped = df.assign(_loaded_at=pd.Timestamp.now(tz="UTC"))
     con.sql("insert into raw.weather_hourly by name select * from insert_stamped")
 
 
 def last_observed(con: duckdb.DuckDBPyConnection, location_id: str) -> datetime | None:
     """return last observed date at the specified location id"""
+
     last_datetime = con.sql("""
         select
             max(observed_at)
@@ -43,6 +46,7 @@ def last_observed(con: duckdb.DuckDBPyConnection, location_id: str) -> datetime 
 
 def load_from(con: duckdb.DuckDBPyConnection, location_id: str, today: date) -> date:
     """if no data stored, load last ~2 years, otherwise 7 days prior to newest stored observation"""
+
     last_observed_date = last_observed(con, location_id)
 
     if last_observed_date is None:
@@ -50,3 +54,25 @@ def load_from(con: duckdb.DuckDBPyConnection, location_id: str, today: date) -> 
     else:
         return last_observed_date.astimezone(timezone.utc).date() - timedelta(days=OVERLAP_DAYS)
 
+
+def load_headaches(con: duckdb.DuckDBPyConnection, df: pd.DataFrame) -> None:
+    """load headache data into duckdb"""
+
+    con.sql("create schema if not exists raw")
+    con.begin()
+    try:
+        con.sql("""--sql
+            create or replace table raw.headaches (
+                started_at timestamptz,
+                severity integer,
+                location_id varchar,
+                notes varchar,
+                _loaded_at timestamptz
+            )
+        """)
+        insert_stamped = df.assign(_loaded_at=pd.Timestamp.now(tz="UTC"))
+        con.sql("insert into raw.headaches by name select * from insert_stamped")
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise
