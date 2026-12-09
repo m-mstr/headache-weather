@@ -7,7 +7,7 @@ temperature swings).
 > Work in progress.
 
 ## Stack
-Python · DuckDB · BigQuery · dbt · GitHub Actions · Looker Studio
+**Now:** Python, pandas, DuckDB, pytest. **Planned:** dbt, BigQuery, GitHub Actions, Looker Studio.
 
 ## Roadmap
 | Phase | Status | Issue |
@@ -52,7 +52,7 @@ Loads both sources into `sample.duckdb`:
 - **First run:** backfills two years of history.
 - **Later runs:** load incrementally, starting 7 days before the newest stored
   hour to pick up revised values. Each load is stamped with `_loaded_at`;
-  duplicates are resolved downstream.
+  duplicates will be resolved in the dbt staging layer (phase 3).
 - Only completed days (through yesterday, UTC) are loaded.
 
 **Headaches**
@@ -100,7 +100,7 @@ from the sample weather, with one planted trigger:
 > On any local day whose largest 24-hour pressure drop is **at least 8 hPa**, a
 > headache occurs with probability **35%**; on all other days, **5%**.
 
-Times (6:00–22:59 local) and severities (1–10) are random. A fixed seed makes
+Times (6:00 to 22:59 local) and severities (1 to 10) are random. A fixed seed makes
 the output reproducible for a given weather table; the committed CSV is the
 canonical sample.
 
@@ -133,3 +133,6 @@ cp .env.example .env
 `DATASET` (default `sample`) selects which data the pipeline uses. The public
 repo ships only the `sample` dataset; `private` data stays local and is never
 committed.
+
+## License
+[MIT](LICENSE)
