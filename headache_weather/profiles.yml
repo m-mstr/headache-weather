@@ -1,0 +1,9 @@
+headache_weather:
+  target: sample
+  outputs:
+    sample:
+      type: duckdb
+      path: ../sample.duckdb
+    private:
+      type: duckdb
+      path: ../private.duckdb
