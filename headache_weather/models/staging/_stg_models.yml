@@ -23,6 +23,10 @@ models:
       - name: variable
         data_tests:
           - not_null
+          - relationships:
+              arguments:
+                to: ref('variables')
+                field: variable
       - name: value
         data_tests:
           - not_null
