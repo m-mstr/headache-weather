@@ -6,3 +6,4 @@ sources:
     tables:
       - name: weather_hourly
       - name: headaches
+      - name: locations
