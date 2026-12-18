@@ -2,30 +2,62 @@ version: 2
 
 models:
   - name: dim_location
+    description: One row per location where weather is pulled and headaches are logged.
     columns:
       - name: location_id
+        description: Short identifier for the location, used as the key in every fact table.
         data_tests:
           - unique
           - not_null
+      - name: name
+        description: Display name of the location.
+      - name: latitude
+        description: Latitude in decimal degrees, used to request weather for this location.
+      - name: longitude
+        description: Longitude in decimal degrees, used to request weather for this location.
+      - name: timezone
+        description: IANA timezone name (for example America/New_York), used to turn UTC timestamps into local dates.
+
   - name: dim_variable
+    description: One row per weather variable, with its unit and the range of values that can physically occur.
     columns:
       - name: variable
+        description: Variable name as Open-Meteo reports it.
         data_tests:
           - unique
           - not_null
+      - name: unit
+        description: Unit the values are stored in.
+      - name: description
+        description: What the variable measures.
+      - name: min_plausible
+        description: Lowest value that could be real, set just below the world record. Anything lower is a data error, not weather.
+      - name: max_plausible
+        description: Highest value that could be real, set just above the world record. Anything higher is a data error, not weather.
+
   - name: dim_date
+    description: One row per calendar day from 2024-01-01 to 2030-12-31, including days with no headaches.
     columns:
       - name: date_day
+        description: The calendar day. Fact tables join to it on their local_date.
         data_tests:
           - unique
           - not_null
+      - name: day_of_week
+        description: ISO day number, Monday = 1 through Sunday = 7.
+      - name: is_weekend
+        description: True on Saturday and Sunday.
+
   - name: fct_headaches
+    description: One row per logged headache. In the public repo this is synthetic sample data.
     columns:
       - name: started_at
+        description: When the headache started, in UTC.
         data_tests:
           - unique
           - not_null
       - name: local_date
+        description: Day the headache started in the location's local timezone, so a late evening headache counts on the day it happened, not the next UTC day.
         data_tests:
           - not_null
           - relationships:
@@ -33,6 +65,7 @@ models:
                 to: ref('dim_date')
                 field: date_day
       - name: location_id
+        description: Where the headache was logged.
         data_tests:
           - not_null
           - relationships:
@@ -40,9 +73,14 @@ models:
                 to: ref('dim_location')
                 field: location_id
       - name: severity
+        description: Self-rated severity from 1 (mild) to 10 (worst).
         data_tests:
           - not_null
+      - name: notes
+        description: Optional free text. Null when no note was written.
+
   - name: fct_weather_hourly
+    description: One row per location per hour of weather from Open-Meteo, with pressure changes over the previous 3, 12, and 24 hours.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -51,6 +89,7 @@ models:
               - observed_at
     columns:
       - name: location_id
+        description: Location the weather was pulled for.
         data_tests:
           - not_null
           - relationships:
@@ -58,9 +97,11 @@ models:
                 to: ref('dim_location')
                 field: location_id
       - name: observed_at
+        description: Start of the hour, in UTC.
         data_tests:
           - not_null
       - name: local_date
+        description: Day of the hour in the location's local timezone, matching how headache days are counted.
         data_tests:
           - not_null
           - relationships:
@@ -68,15 +109,24 @@ models:
                 to: ref('dim_date')
                 field: date_day
       - name: pressure_msl
+        description: Air pressure reduced to mean sea level, in hPa.
         data_tests:
           - not_null
       - name: temperature_2m
+        description: Air temperature 2 meters above ground, in degrees Celsius.
         data_tests:
           - not_null
       - name: relative_humidity_2m
+        description: Relative humidity 2 meters above ground, in percent.
         data_tests:
           - not_null
       - name: precipitation
+        description: Total precipitation over the preceding hour, in mm.
         data_tests:
           - not_null
-
+      - name: change_3h_hpa
+        description: Pressure now minus pressure 3 hours earlier, in hPa. Negative means pressure dropped. Null when the earlier hour is missing.
+      - name: change_12h_hpa
+        description: Pressure now minus pressure 12 hours earlier, in hPa. Negative means pressure dropped. Null when the earlier hour is missing.
+      - name: change_24h_hpa
+        description: Pressure now minus pressure 24 hours earlier, in hPa. Negative means pressure dropped. Null when the earlier hour is missing.

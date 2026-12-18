@@ -2,6 +2,7 @@ version: 2
 
 models:
   - name: stg_weather_hourly
+    description: Raw weather with duplicate hours removed. When an hour was loaded more than once, the newest load wins.
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -35,6 +36,7 @@ models:
           - not_null
 
   - name: stg_headaches
+    description: Raw headaches with empty notes turned into nulls.
     columns:
       - name: started_at
         data_tests:
@@ -60,6 +62,7 @@ models:
           - not_null
 
   - name: stg_locations
+    description: Raw locations, one row per location.
     columns:
       - name: location_id
         data_tests:
