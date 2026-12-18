@@ -1,0 +1,5 @@
+variable,unit,description,min_plausible,max_plausible
+pressure_msl,hPa,air pressure reduced to mean sea level,850,1100
+temperature_2m,C,air temperature 2 meters above ground,-90,60
+relative_humidity_2m,%,relative humidity 2 meters above ground,0,100
+precipitation,mm,total precipitation over the preceding hour,0,300

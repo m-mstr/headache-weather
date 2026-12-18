@@ -18,3 +18,10 @@ models:
   headache_weather:
     staging:
       +materialized: view
+
+seeds:
+  headache_weather:
+    variables:
+      +column_types:
+        min_plausible: double
+        max_plausible: double
