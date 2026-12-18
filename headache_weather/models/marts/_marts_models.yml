@@ -19,5 +19,27 @@ models:
         data_tests:
           - unique
           - not_null
-
+  - name: fct_headaches
+    columns:
+      - name: started_at
+        data_tests:
+          - unique
+          - not_null
+      - name: local_date
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_day
+      - name: location_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_location')
+                field: location_id
+      - name: severity
+        data_tests:
+          - not_null
 
