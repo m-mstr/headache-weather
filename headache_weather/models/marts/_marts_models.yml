@@ -1,0 +1,10 @@
+version: 2
+
+models:
+  - name: dim_location
+    columns:
+      - name: location_id
+        data_tests:
+          - unique
+          - not_null
+

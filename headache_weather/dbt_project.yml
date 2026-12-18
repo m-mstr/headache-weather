@@ -18,6 +18,8 @@ models:
   headache_weather:
     staging:
       +materialized: view
+    marts:
+      +materialized: table
 
 seeds:
   headache_weather:
