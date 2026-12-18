@@ -12,22 +12,15 @@ SEED = 42
 
 def daily_max_drop(con: duckdb.DuckDBPyConnection, location_id: str, timezone: str) -> pd.DataFrame:
     """create daily max drop dataframe to dice roll generate synthetic headache data"""
-    # proper dedupe later in dbt
 
     return con.sql("""--sql
-        with dedupe as (
-            select
-                distinct observed_at, value
-            from raw.weather_hourly
-            where variable = 'pressure_msl' and location_id = ?
-        ),
-
-        drops as (
+        with drops as (
             select
                 observed_at,
-                -- 24 rows back = 24 hours back only because raw hourly data has no gaps
+                -- 24 rows back, hourly data has no gaps
                 lag(value, 24) over (order by observed_at) - value as drop_24h_hpa,
-            from dedupe
+            from main.stg_weather_hourly
+            where variable = 'pressure_msl' and location_id = ?
         )
 
         select

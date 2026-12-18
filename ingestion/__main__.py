@@ -7,7 +7,7 @@ import pandas as pd
 import duckdb
 from datetime import datetime, timezone, timedelta
 
-from ingestion.load import create_raw_weather_table, load_from, load_into_db, load_headaches
+from ingestion.load import create_raw_weather_table, load_from, load_into_db, load_headaches, load_locations
 from ingestion.open_meteo import fetch_hourly_weather, to_long_format
 from ingestion.headaches import read_headaches, validate_headaches, to_utc
 
@@ -34,6 +34,8 @@ def main() -> None:
         create_raw_weather_table(con)
 
         end_date = datetime.now(timezone.utc).date() - timedelta(days=1)
+
+        load_locations(con, locations)
 
         for row in locations.itertuples(index=False):
             start_date = load_from(con, row.location_id, end_date)

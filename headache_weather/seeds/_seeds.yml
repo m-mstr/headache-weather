@@ -1,0 +1,19 @@
+version: 2
+
+seeds:
+  - name: variables
+    description: Reference list of weather variables with units and plausible ranges. Source for dim_variable.
+    columns:
+      - name: variable
+        data_tests:
+          - unique
+          - not_null
+      - name: unit
+        data_tests:
+          - not_null
+      - name: min_plausible
+        data_tests:
+          - not_null
+      - name: max_plausible
+        data_tests:
+          - not_null

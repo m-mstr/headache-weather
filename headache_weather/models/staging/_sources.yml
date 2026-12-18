@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    description: Tables written by the Python ingestion in ingestion/. Never edited by dbt.
+    schema: raw
+    tables:
+      - name: weather_hourly
+        description: Hourly Open-Meteo weather in long format, one row per location, variable, and hour. Append-only, so overlapping loads leave duplicate hours.
+      - name: headaches
+        description: The headache log CSV after validation, fully replaced on every load.
+      - name: locations
+        description: The locations CSV, fully replaced on every load.

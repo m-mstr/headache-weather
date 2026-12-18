@@ -76,3 +76,27 @@ def load_headaches(con: duckdb.DuckDBPyConnection, df: pd.DataFrame) -> None:
     except Exception:
         con.rollback()
         raise
+
+
+def load_locations(con: duckdb.DuckDBPyConnection, df: pd.DataFrame) -> None:
+    """load location data into duckdb"""
+
+    con.sql("create schema if not exists raw")
+    con.begin()
+    try:
+        con.sql("""--sql
+            create or replace table raw.locations (
+                location_id varchar,
+                name varchar,
+                latitude double,
+                longitude double,
+                timezone varchar,
+                _loaded_at timestamptz
+            )
+        """)
+        insert_stamped = df.assign(_loaded_at=pd.Timestamp.now(tz="UTC"))
+        con.sql("insert into raw.locations by name select * from insert_stamped")
+        con.commit()
+    except Exception:
+        con.rollback()
+        raise

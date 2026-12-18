@@ -12,6 +12,7 @@ from ingestion.load import (
     load_from,
     load_headaches,
     load_into_db,
+    load_locations,
 )
 
 TODAY = date(2026, 12, 8)
@@ -156,3 +157,57 @@ def test_load_headaches_keeps_previous_rows_when_load_fails():
         load_headaches(con, make_headaches_df(["not a number"]))
 
     assert con.sql("select count(*) from raw.headaches").fetchall() == [(2,)]
+
+
+def make_locations_df(latitudes: list) -> pd.DataFrame:
+    """build a locations DataFrame like pd.read_csv returns, one row per latitude"""
+    return pd.DataFrame({
+        "location_id": [f"place_{i}" for i in range(len(latitudes))],
+        "name": [f"Place {i}" for i in range(len(latitudes))],
+        "latitude": latitudes,
+        "longitude": [-76.6122] * len(latitudes),
+        "timezone": ["America/New_York"] * len(latitudes),
+    })
+
+
+def test_load_locations_creates_table_with_contract_types():
+    con = duckdb.connect(":memory:")
+
+    load_locations(con, make_locations_df([39.2904]))
+
+    columns = con.sql("describe raw.locations").fetchall()
+    assert [(row[0], row[1]) for row in columns] == [
+        ("location_id", "VARCHAR"),
+        ("name", "VARCHAR"),
+        ("latitude", "DOUBLE"),
+        ("longitude", "DOUBLE"),
+        ("timezone", "VARCHAR"),
+        ("_loaded_at", "TIMESTAMP WITH TIME ZONE"),
+    ]
+
+
+def test_load_locations_keeps_full_coordinate_precision():
+    con = duckdb.connect(":memory:")
+
+    load_locations(con, make_locations_df([39.2904]))
+
+    assert con.sql("select latitude, longitude from raw.locations").fetchall() == [(39.2904, -76.6122)]
+
+
+def test_load_locations_replaces_previous_rows():
+    con = duckdb.connect(":memory:")
+    load_locations(con, make_locations_df([39.2904, 40.0, 41.0]))
+
+    load_locations(con, make_locations_df([10.5]))
+
+    assert con.sql("select latitude from raw.locations").fetchall() == [(10.5,)]
+
+
+def test_load_locations_keeps_previous_rows_when_load_fails():
+    con = duckdb.connect(":memory:")
+    load_locations(con, make_locations_df([39.2904, 40.0]))
+
+    with pytest.raises(duckdb.ConversionException):
+        load_locations(con, make_locations_df(["not a number"]))
+
+    assert con.sql("select count(*) from raw.locations").fetchall() == [(2,)]

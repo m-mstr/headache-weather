@@ -1,0 +1,50 @@
+version: 2
+
+models:
+  - name: int_weather_hourly_pivoted
+    description: Weather pivoted from long to wide, one row per location and hour with a column per variable.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - location_id
+              - observed_at
+    columns:
+      - name: location_id
+        data_tests:
+          - not_null
+      - name: observed_at
+        data_tests:
+          - not_null
+      - name: pressure_msl
+        data_tests:
+          - not_null
+      - name: temperature_2m
+        data_tests:
+          - not_null
+      - name: relative_humidity_2m
+        data_tests:
+          - not_null
+      - name: precipitation
+        data_tests:
+          - not_null
+
+  - name: int_weather_hourly_pressure_changes
+    description: Pressure change over the previous 3, 12, and 24 hours for each location and hour. A change is null when the earlier hour is missing, rather than comparing against the wrong hour.
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - location_id
+              - observed_at
+    columns:
+      - name: location_id
+        data_tests:
+          - not_null
+      - name: observed_at
+        data_tests:
+          - not_null
+      - name: pressure_msl
+        data_tests:
+          - not_null
+
