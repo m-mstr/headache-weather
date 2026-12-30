@@ -4,6 +4,8 @@ A data pipeline and analysis project that pairs headache logs with hourly
 weather data to look for environmental triggers (pressure drops, humidity,
 temperature swings).
 
+Case study: [mattmister.com/projects/headache-weather](https://mattmister.com/projects/headache-weather)
+
 > Work in progress.
 
 ## Stack
